@@ -1,9 +1,91 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import styled from "styled-components";
 import Button from "../components/Button";
 import GameFinishModal from "../components/GameFinishModal";
 import { useGameLogic } from "../hooks/useGameLogic";
 
+const PageContainer = styled.div`
+  max-width: 600px;
+  margin: 40px auto;
+  background: ${props => props.theme.colors.background};
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: ${props => props.theme.shadows.large};
+  backdrop-filter: blur(10px);
+  animation: fadeInUp 0.6s ease;
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+`;
+
+const GameInfo = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 15px;
+`;
+
+const InfoCard = styled.div`
+  background: linear-gradient(135deg, ${props => props.theme.colors.primaryLight}, ${props => props.theme.colors.secondaryLight});
+  padding: 15px 20px;
+  border-radius: 12px;
+  color: white;
+  font-weight: bold;
+  box-shadow: ${props => props.theme.shadows.small};
+`;
+
+const ScrambledWord = styled.h3`
+  font-size: 3rem;
+  letter-spacing: 8px;
+  margin: 30px 0;
+  color: ${props => props.theme.colors.text};
+  font-weight: bold;
+  text-align: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 15px;
+  border: 2px dashed ${props => props.theme.colors.primary};
+`;
+
+const GameInput = styled.input`
+  padding: 15px;
+  font-size: 1.2rem;
+  border-radius: 12px;
+  border: 3px solid ${props => props.theme.colors.secondary};
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.9);
+
+  &:focus {
+    outline: none;
+    border-color: ${props => props.theme.colors.primary};
+    box-shadow: 0 0 15px rgba(255, 107, 157, 0.3);
+    transform: scale(1.02);
+  }
+`;
+
+const GameButtons = styled.div`
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+  flex-wrap: wrap;
+`;
+
 export default function GamePage({ onFinish }) {
+  const navigate = useNavigate();
   const {
     round,
     score,
@@ -35,6 +117,7 @@ export default function GamePage({ onFinish }) {
 
   const handleFinishGame = () => {
     onFinish(score);
+    navigate('/results');
   };
 
   useEffect(() => {
@@ -51,30 +134,31 @@ export default function GamePage({ onFinish }) {
   const handleNextRound = () => {
     setShowModal(false);
     onFinish(score);
+    navigate('/results');
   };
 
   return (
-    <div className="page game-page">
-      <h2>Раунд {round} з {maxRounds}</h2>
-      <p>Очки: {score}</p>
-      {timeLeft > 0 && (
-        <p className="timer">⏳ {timeLeft} сек</p>
-      )}
-      <h3 className="scrambled">{scrambledWord}</h3>
-      <input
+    <PageContainer>
+      <GameInfo>
+        <InfoCard>Раунд: {round}/{maxRounds}</InfoCard>
+        <InfoCard>Очки: {score}</InfoCard>
+        {timeLeft > 0 && <InfoCard>⏳ {timeLeft} сек</InfoCard>}
+      </GameInfo>
+
+      <ScrambledWord>{scrambledWord}</ScrambledWord>
+      
+      <GameInput
         type="text"
         value={userInput}
         onChange={(e) => setUserInput(e.target.value)}
         onKeyPress={handleKeyPress}
-        placeholder="Вгадай тварину"
-        className="input"
+        placeholder="Вгадай тварину..."
         autoFocus
       />
       
-      <div className="game-buttons">
-        <Button text="Перевірити" onClick={handleCheck} />
+      <GameButtons>
+        <Button text="Перевірити ✅" onClick={handleCheck} />
         
-        {/* Кнопка завершення гри з'являється на останньому раунді */}
         {isLastRound && (
           <Button 
             text="Завершити гру 🏁" 
@@ -82,16 +166,15 @@ export default function GamePage({ onFinish }) {
             onClick={handleFinishGame} 
           />
         )}
-      </div>
+      </GameButtons>
       
       {showModal && (
         <GameFinishModal
           score={score}
-          maxRounds={maxRounds}
           onRestart={handleRestart}
           onNext={handleNextRound}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }
